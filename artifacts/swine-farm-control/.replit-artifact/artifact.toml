@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Swine Farm Control"
+description = "A mobile control center for swine farmers to monitor feed levels, run feeding and rinse cycles, manage schedules, and review farm activity."
+version = "1.0.0"
+id = "artifacts/swine-farm-control"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 19685
+
+[services.development]
+run = "pnpm --filter @workspace/swine-farm-control run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/swine-farm-control", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/swine-farm-control", "run", "serve" ]
+
+[services.env]
+PORT = "19685"
+BASE_PATH = "/"

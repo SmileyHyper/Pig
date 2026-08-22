@@ -1,0 +1,213 @@
+# IoT-Based Precision Feeding and Timer-Controlled Rinse System for Swine Production
+
+A complete working prototype: ESP32 firmware + Firebase Realtime Database +
+GSM SMS alerts + a responsive web dashboard for the farmer.
+
+---
+
+## 1. How it all fits together
+
+**Three programs working together:**
+
+1. **ESP32 (firmware/)** — the brain. Reads the ultrasonic sensor, checks
+   schedules and manual commands from Firebase, drives the feed motor and
+   rinse pump, sends SMS via GSM, and reports status/logs back to Firebase.
+2. **Firebase Realtime Database** — the shared source of truth. Stores
+   schedules, live system status, activity logs, notifications, and settings.
+3. **Web dashboard (web/)** — what the farmer sees and controls, on a phone
+   or computer. It never talks to the ESP32 directly; it reads and writes
+   Firebase, and the ESP32 does the same. Firebase is the middleman.
+
+```
+FARMER → WEB DASHBOARD → FIREBASE ← Wi-Fi → ESP32 → sensors / motor / pump / GSM
+```
+
+### How the ESP32 communicates with Firebase
+The `Firebase-ESP-Client` library authenticates with a dedicated device
+account (email/password) and keeps a session token refreshed automatically.
+`firebase_manager.cpp` wraps every read/write the firmware needs (schedules,
+settings, manual commands, status, logs, notifications).
+
+### How Firebase stores schedules
+Each feeding/rinse schedule is a node under `/feedingSchedules/{id}` or
+`/rinseSchedules/{id}` with `time` (`"HH:MM"`), `duration` (seconds), and
+`enabled` (boolean). The dashboard writes these; the ESP32 only reads them.
+
+### How the ESP32 determines when a schedule should execute
+Once per synced minute, it compares the current local time (`Asia/Manila`,
+via NTP — never `millis()` for wall-clock time) against each enabled
+schedule's `time`. When a match is found, it "claims" that occurrence in
+`/system/executedFeeding/{date}_{scheduleId}` (or `executedRinse/...`) so
+the same schedule can't fire twice in the same minute or after a reboot.
+
+### How feed level is calculated
+The ultrasonic sensor measures distance from itself down to the feed
+surface. Several samples are averaged; the result is mapped from
+`emptyDistanceCm` → 0% and `fullDistanceCm` → 100%. If too few samples are
+valid, the system reports `SENSOR_ERROR` instead of guessing "empty".
+
+### How the feeder is controlled
+`feeder.cpp` is a non-blocking state machine (no `delay()`): `start()`
+records a start time and a capped duration; `update()`, called every
+`loop()`, turns the motor off once that duration elapses — even if Wi-Fi or
+Firebase is down.
+
+### How the rinse pump is controlled
+Same pattern as the feeder (`rinse.cpp`), driving a relay, with its own
+hard maximum runtime so the pump can never be left running indefinitely.
+
+### How GSM sends SMS
+`gsm.cpp` talks to a SIM800L/SIM900 over UART using AT commands
+(`AT+CMGF=1` for text mode, `AT+CMGS` to send). `sendSMS()` retries a
+couple of times and reports success/failure, which is also logged to
+`/notifications` either way.
+
+### How the web dashboard communicates with Firebase
+Every page uses the Firebase Web SDK directly (`js/firebase-config.js`).
+Pages attach `.on("value", ...)` listeners for live updates — no manual
+refresh — and write schedule/setting/command changes straight to the
+Realtime Database, exactly like the ESP32 does.
+
+---
+
+## 2. Hardware wiring / pin table
+
+| Component                    | ESP32 Pin        | Notes                                   |
+|-------------------------------|-------------------|------------------------------------------|
+| HC-SR04 TRIG                  | GPIO 5            | Output                                    |
+| HC-SR04 ECHO                  | GPIO 18           | Input (use a voltage divider if 5V logic) |
+| Feed motor / actuator (drive) | GPIO 26           | Through a motor driver / relay, not directly |
+| Feed motor direction (opt.)   | GPIO 27           | Only if using an H-bridge actuator        |
+| Relay module (water pump)     | GPIO 25           | Most modules are active-LOW               |
+| GSM module TX                 | GPIO 16 (ESP32 RX2) |                                          |
+| GSM module RX                 | GPIO 17 (ESP32 TX2) |                                          |
+| Status/heartbeat LED          | GPIO 2             | Onboard LED on most dev boards            |
+
+All pins and thresholds are centralized in `firmware/config.h` — nothing is
+hard-coded elsewhere in the firmware.
+
+**Power notes:** the GSM module and pump/motor draw significant current;
+power them from a dedicated supply (not the ESP32's onboard regulator), and
+share a common ground with the ESP32.
+
+---
+
+## 3. Firebase Realtime Database structure
+
+```
+/users/{uid}                name, email, phone, role
+/feedingSchedules/{id}       time, duration, enabled, createdAt
+/rinseSchedules/{id}         time, duration, enabled, createdAt
+/system                      feedLevel, feedDistance, feederStatus, rinseStatus,
+                              pumpStatus, systemStatus, lastFeeding, lastRinse,
+                              wifiStatus, firebaseStatus, gsmStatus, updatedAt,
+                              executedFeeding/{date}_{id}, executedRinse/{date}_{id}
+/manualControl                feed, rinse   (booleans, cleared after execution)
+/logs/{id}                    type, message, status, timestamp
+/notifications/{id}           type, message, phone, status, timestamp
+/settings                     lowFeedThreshold, farmerPhone, farmerName, timezone,
+                              systemEnabled, containerHeightCm,
+                              emptyDistanceCm, fullDistanceCm,
+                              feederMaxRuntimeSec, pumpMaxRuntimeSec
+```
+
+## 4. Firebase setup instructions
+
+1. Create a Firebase project at console.firebase.google.com.
+2. Enable **Realtime Database** (start in locked mode) and note its URL.
+3. Enable **Authentication → Email/Password**.
+4. Create the farmer's login user(s) in Authentication, and a **separate**
+   device account (e.g. `device@yourfarm.local`) used only by the ESP32.
+5. Deploy `database.rules.json` (Realtime Database → Rules tab, or via the
+   Firebase CLI: `firebase deploy --only database`).
+6. Copy your Web app config into `web/js/firebase-config.js`.
+7. Copy your Realtime Database URL, Web API key, and the device account's
+   email/password into `firmware/config.h`.
+
+> The provided rules require `auth != null` for read/write on schedules,
+> status, logs, notifications, and settings — suitable for a single-farm
+> deployment where every authenticated user is trusted staff. For a
+> multi-farm/multi-tenant setup, add custom claims and scope each schedule
+> under `/farms/{farmID}/...` instead.
+
+## 5. ESP32 library requirements (Arduino IDE)
+
+Install via **Library Manager**:
+- `Firebase Arduino Client Library for ESP8266 and ESP32` by mobizt
+
+Built into the ESP32 core (Boards Manager → install "esp32" by Espressif):
+- `WiFi.h`, `time.h`, `HardwareSerial.h`
+
+Board setting: select your ESP32 dev board (e.g. "ESP32 Dev Module").
+
+## 6. Installation instructions
+
+1. Open `firmware/main.ino` in Arduino IDE (the other `firmware/*.h/.cpp`
+   files must sit in the same folder — Arduino IDE compiles them together).
+2. Edit `firmware/config.h`: Wi-Fi credentials, Firebase host/API
+   key/device credentials, and any pin changes for your wiring.
+3. Wire the hardware per the pin table above. Double-check the relay
+   module's active-HIGH/active-LOW behavior and adjust `RELAY_ACTIVE_LOW`
+   in `config.h` if needed.
+
+## 7. ESP32 upload instructions
+
+1. Connect the ESP32 via USB.
+2. Select the correct board and COM/serial port in Arduino IDE.
+3. Click Upload. Open Serial Monitor at 115200 baud to watch Wi-Fi/Firebase/
+   NTP connection logs and confirm `=== Setup complete ===` appears.
+
+## 8. Web deployment instructions
+
+The `web/` folder is static HTML/CSS/JS — no build step required.
+
+- **Quick hosting:** Firebase Hosting is a natural fit since you're already
+  using Firebase: `firebase init hosting` (point it at the `web/` folder),
+  then `firebase deploy --only hosting`.
+- **Alternative:** any static host (Netlify, GitHub Pages, a simple web
+  server) works the same way, since all logic runs client-side against
+  Firebase.
+- Farmers open the deployed URL on a phone or computer, which loads
+  `index.html` → redirects to `login.html` or `dashboard.html` automatically.
+
+---
+
+## 9. Testing procedure
+
+| # | Test                     | Steps                                              | Expected result |
+|---|---------------------------|-----------------------------------------------------|-------------------|
+| 1 | Normal feeding schedule   | Add a schedule for the next minute, feed sufficient | Feeder runs for the configured duration, then stops; SMS + log recorded |
+| 2 | Low feed                  | Lower feed below threshold, wait for schedule       | Feeder does NOT activate; SMS warning sent; `LOW_FEED` log recorded |
+| 3 | Normal rinse               | Add a rinse schedule for the next minute            | Pump activates and stops automatically after the configured duration |
+| 4 | Manual feeding             | Tap "Start Feeding" on the dashboard                | Feeder activates (if feed sufficient) and dashboard reflects `RUNNING` → `IDLE` |
+| 5 | Manual rinse                | Tap "Start Rinse" on the dashboard                  | Pump activates and dashboard reflects `RUNNING` → `IDLE` |
+| 6 | Wi-Fi failure               | Disconnect Wi-Fi mid-cycle                          | Motor/pump still stop on time (safety timers are independent of network); dashboard shows `DISCONNECTED` once reconnected |
+| 7 | Ultrasonic sensor failure   | Disconnect/obstruct the sensor                       | System reports `SENSOR_ERROR`, not `EMPTY` |
+| 8 | GSM failure                 | Remove SIM or power the GSM module off               | System keeps operating; notification recorded with status `FAILED` |
+| 9 | Duplicate schedule execution| Let one schedule's minute pass, confirm no re-trigger | Exactly one feeding/rinse log entry per occurrence |
+| 10| Pump timeout                | Set a schedule/manual duration beyond the max runtime | Pump turns off automatically at the configured maximum, not the requested duration |
+
+---
+
+## 10. Troubleshooting guide
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| ESP32 never shows "Connected" in Serial Monitor | Wrong Wi-Fi SSID/password, or 5GHz-only network | ESP32 supports 2.4GHz only; double-check `config.h` |
+| Firebase reads return nothing / errors | Device account not created, or wrong `FIREBASE_HOST`/API key | Recheck Authentication + Realtime Database URL |
+| Dashboard shows "DISCONNECTED" for Firebase but ESP32 Serial looks fine | Security rules blocking device account | Confirm rules were deployed and device account is a valid authenticated user |
+| Feeder never starts even with feed above threshold | Schedule `enabled` is false, or time format isn't `HH:MM` | Re-save the schedule from the dashboard |
+| SMS never arrives | SIM not registered / no load / wrong `AT+CMGF` mode | Check `AT+CREG?` response via Serial for registration status; confirm SIM has balance/signal |
+| Feed level always reads `SENSOR_ERROR` | Sensor miswired, out of range, or obstructed | Confirm TRIG/ECHO wiring and that the container distance is within 2–400 cm |
+| Pump runs longer than expected | `pumpMaxRuntimeSec` in Settings set too high | Lower the safety limit from the Settings page |
+| Login page loops back to itself | Wrong Firebase Web API key/config in `firebase-config.js` | Recheck the Web app config values from Firebase Console |
+
+---
+
+## 11. Project scope
+
+This build follows the manuscript's use case exactly: automated precision
+feeding, timer-controlled rinsing, farmer monitoring/control via web
+dashboard, and GSM SMS notifications. It intentionally does **not** include
+animal weight tracking, disease detection, automatic feed formulation, or
+environmental monitoring, as these are outside the project's stated scope.
