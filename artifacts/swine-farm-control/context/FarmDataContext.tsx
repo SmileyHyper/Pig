@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { onValue, ref, set, type Unsubscribe } from 'firebase/database';
-import { onAuthStateChanged } from 'firebase/auth';
-import { farmDatabase, firebaseAuth, isFirebaseConfigured, signInFarmUser } from '@/lib/firebase';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { farmDatabase, firebaseAuth, isFirebaseConfigured, signInFarmUser, signOutFarmUser } from '@/lib/firebase';
 
 export type FarmSystem = {
   feedLevel?: number;
@@ -33,6 +33,8 @@ export type FarmLog = {
 };
 
 type FarmData = {
+  user: User | null;
+  authReady: boolean;
   system: FarmSystem | null;
   schedules: FarmSchedule[];
   logs: FarmLog[];
@@ -41,6 +43,8 @@ type FarmData = {
   connected: boolean;
   error: string | null;
   refresh: () => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
   triggerManual: (action: 'feed' | 'rinse') => Promise<void>;
   updateSchedule: (schedule: FarmSchedule) => Promise<void>;
 };
@@ -70,6 +74,8 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
   const [schedules, setSchedules] = useState<FarmSchedule[]>([]);
   const [logs, setLogs] = useState<FarmLog[]>([]);
   const [notifications, setNotifications] = useState<FarmLog[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +83,7 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isFirebaseConfigured || !firebaseAuth || !farmDatabase) {
+      setAuthReady(true);
       setLoading(false);
       setError('Firebase settings are missing.');
       return;
@@ -85,6 +92,15 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
 
     let cancelled = false;
     let unsubscribers: Unsubscribe[] = [];
+    const clearListeners = () => {
+      unsubscribers.forEach((unsubscribe) => unsubscribe());
+      unsubscribers = [];
+      setSystem(null);
+      setSchedules([]);
+      setLogs([]);
+      setNotifications([]);
+      setConnected(false);
+    };
     const attachListeners = () => {
       if (cancelled || unsubscribers.length > 0) return;
       const listeners: Array<[string, (value: unknown) => void]> = [
@@ -109,13 +125,13 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
     };
 
     const unsubscribeAuth = onAuthStateChanged(firebaseAuth, (user) => {
+      setUser(user);
+      setAuthReady(true);
       if (user) attachListeners();
-      else signInFarmUser().catch((reason: unknown) => {
-        if (!cancelled) {
-          setLoading(false);
-          setError(reason instanceof Error ? reason.message : 'Farmer sign-in failed.');
-        }
-      });
+      else {
+        clearListeners();
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -127,6 +143,8 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<FarmData>(() => ({
+    user,
+    authReady,
     system,
     schedules,
     logs,
@@ -135,6 +153,8 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
     connected,
     error,
     refresh: () => setRefreshKey((value) => value + 1),
+    signIn: async (email, password) => { await signInFarmUser(email, password); },
+    signOut: async () => { await signOutFarmUser(); },
     triggerManual: async (action) => {
       if (!farmDatabase) throw new Error('Firebase is not connected.');
       await set(ref(farmDatabase, `manualControl/${action}`), {
@@ -149,7 +169,7 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
       const { id: _id, kind: _kind, ...data } = schedule;
       await set(ref(farmDatabase, `${path}/${schedule.id}`), data);
     },
-  }), [system, schedules, logs, notifications, loading, connected, error]);
+  }), [user, authReady, system, schedules, logs, notifications, loading, connected, error]);
 
   return <FarmDataContext.Provider value={value}>{children}</FarmDataContext.Provider>;
 }

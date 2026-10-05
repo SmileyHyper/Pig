@@ -1,8 +1,9 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   getAuth,
-  initializeAuth,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signOut,
   type Auth,
 } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
@@ -37,22 +38,22 @@ const app = isFirebaseConfigured
     : initializeApp(firebaseConfig)
   : null;
 
-let auth: Auth | null = null;
-if (app) {
-  try {
-    auth = initializeAuth(app);
-  } catch {
-    auth = getAuth(app);
-  }
-}
+const auth: Auth | null = app ? getAuth(app) : null;
 
 export const firebaseAuth = auth;
 export const farmDatabase = app ? getDatabase(app) : null;
 
-export async function signInFarmUser() {
+export async function signInFarmUser(email: string, password: string) {
   if (!firebaseAuth) throw new Error('Firebase is not configured for this app.');
-  const email = process.env.EXPO_PUBLIC_FIREBASE_FARM_USER_EMAIL;
-  const password = process.env.EXPO_PUBLIC_FIREBASE_FARM_USER_PASSWORD;
-  if (!email || !password) throw new Error('The farmer account is not configured.');
-  return signInWithEmailAndPassword(firebaseAuth, email, password);
+  return signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
+}
+
+export async function sendFarmPasswordReset(email: string) {
+  if (!firebaseAuth) throw new Error('Firebase is not configured for this app.');
+  return sendPasswordResetEmail(firebaseAuth, email.trim());
+}
+
+export async function signOutFarmUser() {
+  if (!firebaseAuth) throw new Error('Firebase is not configured for this app.');
+  return signOut(firebaseAuth);
 }
