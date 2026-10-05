@@ -94,7 +94,15 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
         ['logs', (value) => setLogs(normalizeLogs(value))],
         ['notifications', (value) => setNotifications(normalizeLogs(value))],
       ];
-      unsubscribers = listeners.map(([path, handler]) => onValue(ref(database, path), (snapshot) => handler(snapshot.val())));
+      unsubscribers = listeners.map(([path, handler]) => onValue(
+        ref(database, path),
+        (snapshot) => handler(snapshot.val()),
+        (databaseError) => {
+          setConnected(false);
+          setLoading(false);
+          setError(`${path} access denied: ${databaseError.message}`);
+        },
+      ));
       setConnected(true);
       setLoading(false);
       setError(null);
