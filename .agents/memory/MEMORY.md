@@ -1,0 +1,1 @@
+- [Expo SDK React catalog](expo-sdk-react-catalog.md) — keep the shared React catalog aligned with the active Expo SDK so linked React Query consumers resolve one React instance.
