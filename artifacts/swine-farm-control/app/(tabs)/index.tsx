@@ -255,7 +255,7 @@ export default function HomeScreen() {
         <View style={[styles.listCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {active.slice(0, 3).map((item, index) => (
             <View
-              key={item.id}
+              key={`${item.id}-${index}`}
               style={[
                 styles.timelineItem,
                 index < Math.min(active.length, 3) - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
