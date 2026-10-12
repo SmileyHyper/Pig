@@ -1,0 +1,125 @@
+
+Console Error
+Encountered two children with the same key, `-P3_Ay05KdKEQ5JwZ3E6`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+artifacts/swine-farm-control/app/(tabs)/index.tsx (257:13)
+
+ 
+ 255 |
+<
+View
+ style
+=
+{[styles
+.
+listCard
+,
+ { backgroundColor
+:
+ colors
+.
+card
+,
+ borderColor
+:
+ colors
+.
+border }]}
+>
+ 
+ 256 |
+  {active
+.
+slice(
+0
+,
+ 
+3
+)
+.
+map((item
+,
+ index) 
+=>
+ (
+>
+ 257 |
+    
+<
+View
+ 
+     |
+    
+^
+ 
+ 258 |
+      key
+=
+{item
+.
+id}
+ 
+ 259 |
+      style
+=
+{[
+ 
+ 260 |
+        styles
+.
+timelineItem
+,
+Component Stack
+42
+
+active.slice.map$argument_0
+artifacts/swine-farm-control/app/(tabs)/index.tsx:257:13
+Array.map
+<anonymous>
+HomeScreen
+artifacts/swine-farm-control/app/(tabs)/index.tsx:256:31
+WrappedScreenComponent
+node_modules/.pnpm/expo-router@57.0.24_5a853f3ae912c291c227d8d31d818c24/node_modules/expo-router/build/useScreens.js:225:37
+Call Stack
+19
+
+Source Map
+
+This call stack is not symbolicated. Some features are unavailable such as viewing the function name or tapping to open files.
+Object.addLog
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:1085:32
+consoleErrorMiddleware
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:882:16
+console.error
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:821:29
+Proxy.<anonymous>
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/__replco/static/devtools/injected.js:37:27
+<unknown>
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:8585:23
+runWithFiberInDEV
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:5572:70
+warnOnInvalidKey
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:8584:13
+reconcileChildrenArray
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:8610:156
+reconcileChildFibersImpl
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:8717:111
+<unknown>
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:8744:33
+reconcileChildren
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:10303:117
+beginWork
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:11129:18
+runWithFiberInDEV
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:5572:70
+performUnitOfWork
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:13480:95
+workLoopSync
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:13375:40
+renderRootSync
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:13360:9
+performWorkOnRoot
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:12997:184
+performWorkOnRootViaSchedulerTask
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:14135:7
+MessagePort.performWorkUntilDeadline
+https://6854d0f2-2343-4980-ad56-8e29e67ef97a-00-2i51gi0w0c6xl.expo.sisko.replit.dev/artifacts/swine-farm-control/node_modules/expo-router/entry.bundle:20074:48
