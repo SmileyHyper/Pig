@@ -82,8 +82,8 @@ export function FirebaseLoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.column}>
-          <View style={[styles.brandMark, { backgroundColor: colors.primary }]}>
-            <Feather name="activity" size={27} color="#fff" />
+          <View style={[styles.brandMark, { backgroundColor: colors.accent }]}>
+            <Feather name="activity" size={25} color={colors.accentForeground} />
           </View>
           <Text style={[styles.eyebrow, { color: colors.primary }]}>SWINE FARM CONTROL</Text>
           <Text style={[styles.title, { color: colors.foreground }]}>Welcome back</Text>
@@ -200,21 +200,21 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 22, justifyContent: 'center' },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  brandMark: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  brandMark: { width: 54, height: 54, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginBottom: 9 },
   title: { fontSize: 31, lineHeight: 38, fontWeight: '700', letterSpacing: -0.8 },
   subtitle: { fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 24, maxWidth: 350 },
-  card: { borderRadius: 20, borderWidth: 1, padding: 20 },
+  card: { borderRadius: 14, borderWidth: 1, padding: 19 },
   configNotice: { flexDirection: 'row', gap: 9, alignItems: 'center', marginBottom: 17 },
   configText: { fontSize: 12, lineHeight: 17, flex: 1, fontWeight: '600' },
   label: { fontSize: 13, fontWeight: '600', marginBottom: 8 },
-  inputWrap: { height: 52, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
+  inputWrap: { height: 50, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
   input: { flex: 1, minWidth: 0, height: '100%', fontSize: 14 },
   passwordHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   forgot: { fontSize: 12, fontWeight: '600', marginBottom: 8 },
   message: { borderRadius: 10, padding: 11, flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 1, marginBottom: 14 },
   messageText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '500' },
-  submit: { height: 52, borderRadius: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 2 },
+  submit: { height: 50, borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 2 },
   submitText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   secureNote: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 16 },
   secureText: { fontSize: 11 },
