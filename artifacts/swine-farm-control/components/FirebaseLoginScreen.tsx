@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 22, justifyContent: 'center' },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  brandMark: { width: 96, height: 96, borderRadius: 20, alignSelf: 'center', marginBottom: 22,   borderWidth: 2, borderColor: '#000', overflow: 'hidden' },
+  brandMark: { width: 64, height: 64, borderRadius: 20, marginBottom: 22,   borderWidth: 2, borderColor: '#000', overflow: 'hidden' },
   brandImage: { width: '100%', height: '100%', transform: [{ scale: 1.2 }] },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginBottom: 9 },
   title: { fontSize: 31, lineHeight: 38, fontWeight: '700', letterSpacing: -0.8 },

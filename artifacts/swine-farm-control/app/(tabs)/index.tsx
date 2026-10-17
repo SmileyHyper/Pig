@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -78,8 +78,13 @@ export default function HomeScreen() {
       >
         <View style={styles.brandHeader}>
           <View style={styles.brandLockup}>
-            <View style={[styles.brandMark, { backgroundColor: colors.accent }]}>
-              <Feather name="activity" size={18} color={colors.accentForeground} />
+            <View style={styles.brandMark}>
+              <Image
+                source={require('../../assets/images/logo.png')}
+                style={styles.brandImage}
+                resizeMode="cover"
+                accessibilityLabel="Baboyan ni Kuya Alquin pig logo"
+              />
             </View>
             <View>
               <Text style={[styles.brandName, { color: colors.foreground }]}>Swine Farm Control</Text>
@@ -342,7 +347,8 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 18 },
   brandHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 25 },
   brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  brandMark: { width: 44, height: 44, borderRadius: 11, borderWidth: 2, borderColor: '#000', overflow: 'hidden' },
+  brandImage: { width: '100%', height: '100%', transform: [{ scale: 1.2 }] },
   brandName: { fontSize: 13, fontWeight: '700', letterSpacing: -0.2 },
   brandMeta: { fontSize: 9, letterSpacing: 1.1, fontWeight: '600', marginTop: 3 },
   refreshButton: { width: 40, height: 40, borderWidth: 1, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
