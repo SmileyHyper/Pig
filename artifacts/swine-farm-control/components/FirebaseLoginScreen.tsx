@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View ,Image} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -82,8 +82,13 @@ export function FirebaseLoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.column}>
-          <View style={[styles.brandMark, { backgroundColor: colors.accent }]}>
-            <Feather name="activity" size={25} color={colors.accentForeground} />
+          <View style={styles.brandMark}>
+            <Image
+              source={require('../assets/images/logo.png')}
+              style={styles.brandImage}
+              resizeMode="cover"
+              accessibilityLabel="Baboyan ni Kuya Alquin pig logo"
+            />
           </View>
           <Text style={[styles.eyebrow, { color: colors.primary }]}>SWINE FARM CONTROL</Text>
           <Text style={[styles.title, { color: colors.foreground }]}>Welcome back</Text>
@@ -200,7 +205,8 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 22, justifyContent: 'center' },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  brandMark: { width: 54, height: 54, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
+  brandMark: { width: 96, height: 96, borderRadius: 20, alignSelf: 'center', marginBottom: 22,   borderWidth: 2, borderColor: '#000', overflow: 'hidden' },
+  brandImage: { width: '100%', height: '100%', transform: [{ scale: 1.2 }] },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginBottom: 9 },
   title: { fontSize: 31, lineHeight: 38, fontWeight: '700', letterSpacing: -0.8 },
   subtitle: { fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 24, maxWidth: 350 },
