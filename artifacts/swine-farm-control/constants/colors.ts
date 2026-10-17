@@ -1,59 +1,45 @@
 /**
- * Semantic design tokens for the mobile app.
- *
- * These tokens mirror the naming conventions used in web artifacts (index.css)
- * so that multi-artifact projects share a cohesive visual identity.
- *
- * Replace the placeholder values below with values that match the project's
- * brand. If a sibling web artifact exists, read its index.css and convert the
- * HSL values to hex so both artifacts use the same palette.
- *
- * To add dark mode, add a `dark` key with the same token names.
- * The useColors() hook will automatically pick it up.
+ * Design tokens, synced from the web dashboard's index.css (HSL -> hex).
+ * Added: cardBorder, routineActive, routineActiveBorder (used by Schedules/Activity).
  */
-
 const colors = {
   light: {
-    // Legacy aliases (kept for backward compatibility)
-    text: '#1c352e',
-    tint: '#36765d',
+    // Legacy aliases
+    text: '#1d352c',
+    tint: '#377762',
 
-    // Core surfaces
-    background: '#f7f5ef',
-    foreground: '#1c352e',
+    background: '#f8f6f2',
+    foreground: '#1d352c',
 
-    // Cards / elevated surfaces
-    card: '#fcfbf7',
-    cardForeground: '#1c352e',
+    card: '#fdfdfb',
+    cardForeground: '#1d352c',
+    cardBorder: '#e7e3da',
 
-    // Primary action color (buttons, links, active states)
-    primary: '#36765d',
-    primaryForeground: '#ffffff',
+    primary: '#377762',
+    primaryForeground: '#fdfdfb',
 
-    // Secondary / less-emphasis interactive surfaces
-    secondary: '#f0eadc',
-    secondaryForeground: '#2b4b3c',
+    secondary: '#efe9dc',
+    secondaryForeground: '#27493c',
 
-    // Muted / subdued elements (dividers, timestamps, placeholders)
-    muted: '#eeebe2',
-    mutedForeground: '#697973',
+    muted: '#efece7',
+    mutedForeground: '#687d75',
 
-    // Accent highlights (badges, selected items, focus rings)
-    accent: '#dfa83f',
-    accentForeground: '#263e32',
+    accent: '#e5a52e',
+    accentForeground: '#1a372c',
 
-    // Destructive actions (delete, error states)
-    destructive: '#c94c3e',
-    destructiveForeground: '#ffffff',
+    destructive: '#c93b31',
+    destructiveForeground: '#fdfdfb',
 
-    // Borders and input outlines
-    border: '#e2ddd0',
-    input: '#d8d2c4',
+    border: '#e2ded5',
+    input: '#d5d0c3',
+
+    // Enabled routine card (web uses #fbee60 / #c8e6c9). Change here to tone it down.
+    routineActive: '#fbee60',
+    routineActiveBorder: '#c8e6c9',
   },
 
-  // Border radius (in px). Sync from the sibling web artifact's --radius
-  // CSS variable. This value applies to cards, buttons, inputs, and modals.
-  radius: 8,
+  // Web radius is 0.8rem ≈ 13px
+  radius: 13,
 };
 
 export default colors;
