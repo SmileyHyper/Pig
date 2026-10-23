@@ -109,6 +109,50 @@ export default function HomeScreen() {
           </Text>
         </View>
 
+        {/* Recent activity — moved to the top, above the feed level / next feeding cards */}
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
+            RECENT ACTIVITY
+          </Text>
+          <Feather name="activity" size={15} color={colors.mutedForeground} />
+        </View>
+        <View style={[styles.activityCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          {recentEvents.map((event, index) => (
+            <View
+              key={`${event.id}-${index}`}
+              style={[
+                styles.activityItem,
+                index < recentEvents.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
+              ]}
+            >
+              <View style={[styles.activityIcon, { backgroundColor: colors.secondary }]}>
+                <Feather name="check" size={14} color={colors.primary} />
+              </View>
+              <View style={styles.activityCopy}>
+                <Text style={[styles.activityTitle, { color: colors.foreground }]}>
+                  {event.title ?? event.action ?? 'Farm system event'}
+                </Text>
+                <Text style={[styles.activityDetail, { color: colors.mutedForeground }]}>
+                  {event.detail ?? 'Recorded by the farm controller'}
+                </Text>
+              </View>
+              <Text style={[styles.activityTime, { color: colors.mutedForeground }]}>
+                {event.timestamp || event.createdAt
+                  ? new Date(Number(event.timestamp ?? event.createdAt)).toLocaleTimeString('en-PH', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })
+                  : 'Recent'}
+              </Text>
+            </View>
+          ))}
+          {!recentEvents.length && (
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+              {loading ? 'Loading farm activity…' : 'No activity has been recorded yet.'}
+            </Text>
+          )}
+        </View>
+
         <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>TODAY AT A GLANCE</Text>
         <View style={styles.metricsGrid}>
           <View style={[styles.metricCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -294,49 +338,6 @@ export default function HomeScreen() {
             </Text>
           )}
         </View>
-
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
-            RECENT ACTIVITY
-          </Text>
-          <Feather name="activity" size={15} color={colors.mutedForeground} />
-        </View>
-        <View style={[styles.activityCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {recentEvents.map((event, index) => (
-            <View
-              key={`${event.id}-${index}`}
-              style={[
-                styles.activityItem,
-                index < recentEvents.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
-              ]}
-            >
-              <View style={[styles.activityIcon, { backgroundColor: colors.secondary }]}>
-                <Feather name="check" size={14} color={colors.primary} />
-              </View>
-              <View style={styles.activityCopy}>
-                <Text style={[styles.activityTitle, { color: colors.foreground }]}>
-                  {event.title ?? event.action ?? 'Farm system event'}
-                </Text>
-                <Text style={[styles.activityDetail, { color: colors.mutedForeground }]}>
-                  {event.detail ?? 'Recorded by the farm controller'}
-                </Text>
-              </View>
-              <Text style={[styles.activityTime, { color: colors.mutedForeground }]}>
-                {event.timestamp || event.createdAt
-                  ? new Date(Number(event.timestamp ?? event.createdAt)).toLocaleTimeString('en-PH', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })
-                  : 'Recent'}
-              </Text>
-            </View>
-          ))}
-          {!recentEvents.length && (
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {loading ? 'Loading farm activity…' : 'No activity has been recorded yet.'}
-            </Text>
-          )}
-        </View>
       </ScrollView>
     </View>
   );
@@ -405,7 +406,7 @@ const styles = StyleSheet.create({
   eventMeta: { fontSize: 9 },
   onBadge: { fontSize: 9, fontWeight: '700', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 5, overflow: 'hidden' },
   emptyText: { paddingVertical: 16, fontSize: 11, lineHeight: 16 },
-  activityCard: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 13 },
+  activityCard: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, marginBottom: 19 },
   activityItem: { minHeight: 63, flexDirection: 'row', alignItems: 'center', gap: 9 },
   activityIcon: { width: 29, height: 29, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   activityCopy: { flex: 1, minWidth: 0 },
