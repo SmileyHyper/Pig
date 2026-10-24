@@ -12,9 +12,9 @@ const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 // Same day parts as the web dashboard (schedule-sync.ts).
 const PERIODS = [
-  { key: 'morning', label: 'Morning', icon: 'sunrise', end: 10 * 60 },
-  { key: 'afternoon', label: 'Afternoon', icon: 'sun', end: 15 * 60 },
-  { key: 'evening', label: 'Evening', icon: 'moon', end: 24 * 60 },
+  { key: 'morning', label: 'Morning', icon: 'sunrise', end: 10 * 60, color: '#dc2626' },
+  { key: 'afternoon', label: 'Afternoon', icon: 'sun', end: 15 * 60, color: '#2563eb' },
+  { key: 'evening', label: 'Evening', icon: 'moon', end: 24 * 60, color: '#16a34a' },
 ] as const;
 
 function toMinutes(time: string): number | null {
@@ -189,9 +189,13 @@ export default function SchedulesScreen() {
                       key={`${item.kind}-${item.id}`}
                       style={[
                         styles.card,
+                        {
+                          borderLeftWidth: 3,
+                          borderLeftColor: period.color,
+                        },
                         on
-                          ? { backgroundColor: colors.routineActive, borderColor: colors.routineActiveBorder }
-                          : { backgroundColor: `${colors.muted}8c`, borderColor: colors.border, opacity: 0.8 },
+                          ? { backgroundColor: `${period.color}14`, borderColor: '#c8e6c9' }
+                          : { backgroundColor: `${colors.muted}8c`, borderColor: colors.border, opacity: 0.7 },
                       ]}
                     >
                       <View style={styles.cardTop}>
@@ -271,11 +275,6 @@ export default function SchedulesScreen() {
           </View>
         );
       })}
-
-      <Text style={[styles.footnote, { color: colors.mutedForeground }]}>
-        Toggle changes are saved to the farm database and sent to the controller. Rinse times are
-        calculated from each feeding time, feeding duration and delay.
-      </Text>
     </ScrollView>
   );
 }

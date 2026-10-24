@@ -111,7 +111,7 @@ export function FirebaseLoginScreen() {
               <TextInput
                 testID="login-email"
                 style={[styles.input, { color: colors.foreground }]}
-                placeholder="farmer@example.com"
+                placeholder="Enter your email"
                 placeholderTextColor={colors.mutedForeground}
                 value={email}
                 onChangeText={setEmail}
