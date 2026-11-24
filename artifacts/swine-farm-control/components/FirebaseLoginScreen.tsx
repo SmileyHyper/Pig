@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View ,Image} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +22,7 @@ export function FirebaseLoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { signIn } = useFarmData();
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -91,9 +91,9 @@ export function FirebaseLoginScreen() {
             />
           </View>
           <Text style={[styles.eyebrow, { color: colors.primary }]}>SWINE FARM CONTROL</Text>
-          <Text style={[styles.title, { color: colors.foreground }]}>Welcome back</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>LOGIN</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Sign in to monitor feeding, rinse cycles, and your farm system.
+            Sign in to your farm control room.
           </Text>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>

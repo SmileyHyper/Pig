@@ -87,13 +87,13 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={24} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <Feather name="home" size={22} color={typeof color === 'string' ? color : colors.primary} />
             ),
         }}
       />
-      <Tabs.Screen name="schedules" options={{ title: 'Schedules', tabBarIcon: ({ color }) => <Feather name="calendar" size={22} color={color} /> }} />
-      <Tabs.Screen name="activity" options={{ title: 'Activity', tabBarIcon: ({ color }) => <Feather name="list" size={22} color={color} /> }} />
-      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color }) => <Feather name="settings" size={22} color={color} /> }} />
+      <Tabs.Screen name="schedules" options={{ title: 'Schedules', tabBarIcon: ({ color }) => <Feather name="calendar" size={22} color={typeof color === 'string' ? color : colors.primary} /> }} />
+      <Tabs.Screen name="activity" options={{ title: 'Activity', tabBarIcon: ({ color }) => <Feather name="list" size={22} color={typeof color === 'string' ? color : colors.primary} /> }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color }) => <Feather name="settings" size={22} color={typeof color === 'string' ? color : colors.primary} /> }} />
     </Tabs>
   );
 }
