@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
+  createUserWithEmailAndPassword,
   getAuth,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -56,4 +57,9 @@ export async function sendFarmPasswordReset(email: string) {
 export async function signOutFarmUser() {
   if (!firebaseAuth) throw new Error('Firebase is not configured for this app.');
   return signOut(firebaseAuth);
+}
+
+export async function signUpFarmUser(email: string, password: string) {
+  if (!firebaseAuth) throw new Error('Firebase is not configured for this app.');
+  return createUserWithEmailAndPassword(firebaseAuth, email.trim(), password);
 }

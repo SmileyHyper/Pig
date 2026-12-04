@@ -8,29 +8,29 @@ const colors = {
     text: '#1d352c',
     tint: '#377762',
 
-    background: '#f8f6f2',
-    foreground: '#1d352c',
+    background: '#f4f0e5',
+    foreground: '#24372e',
 
-    card: '#fdfdfb',
-    cardForeground: '#1d352c',
-    cardBorder: '#e7e3da',
+    card: '#fffdf6',
+    cardForeground: '#24372e',
+    cardBorder: '#e7e1d3',
 
-    primary: '#377762',
-    primaryForeground: '#fdfdfb',
+    primary: '#173d30',
+    primaryForeground: '#fffdf6',
 
-    secondary: '#efe9dc',
-    secondaryForeground: '#27493c',
+    secondary: '#e7eee5',
+    secondaryForeground: '#285541',
 
-    muted: '#efece7',
-    mutedForeground: '#687d75',
+    muted: '#e9e4d9',
+    mutedForeground: '#788078',
 
-    accent: '#e5a52e',
-    accentForeground: '#1a372c',
+    accent: '#c4a45b',
+    accentForeground: '#24372e',
 
     destructive: '#c93b31',
     destructiveForeground: '#fdfdfb',
 
-    border: '#e2ded5',
+    border: '#e7e1d3',
     input: '#d5d0c3',
 
     // Enabled routine card (web uses #fbee60 / #c8e6c9). Change here to tone it down.

@@ -9,7 +9,7 @@ import { useFarmData } from '@/context/FarmDataContext';
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { system, schedules, logs, notifications, loading, connected, error, refresh, triggerManual } = useFarmData();
+  const { user, system, schedules, logs, notifications, loading, connected, refresh, triggerManual } = useFarmData();
   const [refreshing, setRefreshing] = useState(false);
   const [running, setRunning] = useState<'feed' | 'rinse' | null>(null);
   const now = useMemo(() => new Date(), []);
@@ -22,11 +22,6 @@ export default function HomeScreen() {
   const online = Boolean(system && (system.online ?? systemStatus.toLowerCase() !== 'offline'));
   const feederStatus = String(system?.feederStatus ?? 'IDLE').toUpperCase();
   const rinseStatus = String(system?.rinseStatus ?? system?.pumpStatus ?? 'IDLE').toUpperCase();
-  const pumpStatus = String(system?.pumpStatus ?? 'OFF').toUpperCase();
-  const updatedAt = Number(system?.updatedAt ?? 0);
-  const lastUpdate = updatedAt > 0
-    ? new Date(updatedAt).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })
-    : 'Awaiting data';
   const date = now.toLocaleDateString('en-PH', {
     weekday: 'long',
     month: 'short',
@@ -35,13 +30,9 @@ export default function HomeScreen() {
   const recentEvents = [...logs, ...notifications]
     .sort((a, b) => Number(b.timestamp ?? b.createdAt ?? 0) - Number(a.timestamp ?? a.createdAt ?? 0))
     .slice(0, 3);
-  const connectionRows = [
-    { label: 'Wi-Fi', value: String(system?.wifiStatus ?? (online ? 'CONNECTED' : 'WAITING')), good: online },
-    { label: 'Firebase', value: connected ? 'CONNECTED' : error ? 'CHECK CONNECTION' : 'WAITING', good: connected },
-    ...(system?.gsmStatus !== undefined
-      ? [{ label: 'GSM', value: String(system.gsmStatus), good: String(system.gsmStatus).toUpperCase() === 'CONNECTED' }]
-      : []),
-  ];
+  const displayName = 'Farm manager';
+  const firstName = 'Manager';
+  const greeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening';
 
   const refreshData = () => {
     setRefreshing(true);
@@ -67,91 +58,19 @@ export default function HomeScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + 14, paddingBottom: 124 },
-        ]}
+        contentContainerStyle={{ paddingBottom: 76 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refreshData} tintColor={colors.primary} />
         }
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.brandHeader}>
-          <View style={styles.brandLockup}>
-            <View style={styles.brandMark}>
-              <Image
-                source={require('../../assets/images/logo.png')}
-                style={styles.brandImage}
-                resizeMode="cover"
-                accessibilityLabel="Baboyan ni Kuya Alquin pig logo"
-              />
-            </View>
-            <View>
-              <Text style={[styles.brandName, { color: colors.foreground }]}>Swine Farm Control</Text>
-              <Text style={[styles.brandMeta, { color: colors.mutedForeground }]}>LIVE FARM SYSTEM</Text>
-            </View>
-          </View>
-          <Pressable
-            onPress={refreshData}
-            accessibilityRole="button"
-            accessibilityLabel="Refresh farm data"
-            style={[styles.refreshButton, { backgroundColor: colors.card, borderColor: colors.border }]}
-          >
-            <Feather name="refresh-cw" size={17} color={colors.primary} />
-          </Pressable>
+        <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
+          <View style={styles.heroBrandRow}><View style={styles.brandLockup}><View style={styles.brandMark}><Image source={require('../../assets/images/logo.png')} style={styles.brandImage} resizeMode="cover" accessibilityLabel="Swine Farm Control logo" /></View><View><Text style={styles.heroBrandName}>SWINE FARM</Text><Text style={styles.heroBrandMeta}>CONTROL</Text></View></View><Pressable onPress={refreshData} accessibilityRole="button" accessibilityLabel="Refresh farm data" style={styles.heroRefresh}><Feather name="refresh-cw" size={16} color="#f4f0e5" /></Pressable></View>
+          <Text style={styles.heroDate}>{date}</Text><Text style={styles.heroTitle}>{greeting}, {firstName}</Text>
+          <View style={styles.heroStatus}><View style={[styles.heroDot, { backgroundColor: online ? '#b5c986' : '#d9a78d' }]} /><Text style={styles.heroStatusText}>Farm system is online</Text><Text style={styles.liveLabel}>LIVE</Text></View>
         </View>
-
-        <View style={styles.pageHeading}>
-          <Text style={[styles.eyebrow, { color: colors.primary }]}>CONTROL ROOM · {date}</Text>
-          <Text style={[styles.title, { color: colors.foreground }]}>Farm overview</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            A clear view of the systems keeping the barn on schedule.
-          </Text>
-        </View>
-
-        {/* Recent activity — moved to the top, above the feed level / next feeding cards */}
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
-            RECENT ACTIVITY
-          </Text>
-          <Feather name="activity" size={15} color={colors.mutedForeground} />
-        </View>
-        <View style={[styles.activityCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {recentEvents.map((event, index) => (
-            <View
-              key={`${event.id}-${index}`}
-              style={[
-                styles.activityItem,
-                index < recentEvents.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
-              ]}
-            >
-              <View style={[styles.activityIcon, { backgroundColor: colors.secondary }]}>
-                <Feather name="check" size={14} color={colors.primary} />
-              </View>
-              <View style={styles.activityCopy}>
-                <Text style={[styles.activityTitle, { color: colors.foreground }]}>
-                  {event.title ?? event.action ?? 'Farm system event'}
-                </Text>
-                <Text style={[styles.activityDetail, { color: colors.mutedForeground }]}>
-                  {event.detail ?? 'Recorded by the farm controller'}
-                </Text>
-              </View>
-              <Text style={[styles.activityTime, { color: colors.mutedForeground }]}>
-                {event.timestamp || event.createdAt
-                  ? new Date(Number(event.timestamp ?? event.createdAt)).toLocaleTimeString('en-PH', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })
-                  : 'Recent'}
-              </Text>
-            </View>
-          ))}
-          {!recentEvents.length && (
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {loading ? 'Loading farm activity…' : 'No activity has been recorded yet.'}
-            </Text>
-          )}
-        </View>
+        <View style={styles.content}>
+          <View style={[styles.connectionBanner, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.connectionBannerIcon}><Feather name="wifi" size={15} color="#285541" /></View><View style={styles.connectionBannerCopy}><Text style={[styles.connectionBannerTitle, { color: colors.foreground }]}>Firebase connection</Text><Text style={[styles.connectionBannerMeta, { color: colors.mutedForeground }]}>{connected ? 'ESP32 · Live data' : 'Online'}</Text></View><Text style={[styles.connectionBannerState, { color: connected ? '#52734f' : colors.mutedForeground }]}>{connected ? 'CONNECTED' : 'ONLINE'}</Text></View>
 
         <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>TODAY AT A GLANCE</Text>
         <View style={styles.metricsGrid}>
@@ -198,65 +117,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.deviceCard, { backgroundColor: colors.primary }]}>
-          <View style={styles.deviceRingLarge} />
-          <View style={styles.deviceRingSmall} />
-          <View style={styles.deviceHeader}>
-            <View>
-              <Text style={styles.deviceKicker}>DEVICE STATE</Text>
-              <Text style={styles.deviceTitle}>
-                {loading ? 'Connecting to farm' : online ? 'Operating normally' : 'System is offline'}
-              </Text>
-            </View>
-            <View style={[styles.statusPill, !online && styles.statusPillOffline]}>
-              <View style={[styles.statusPip, { backgroundColor: online ? '#e5bd63' : '#f3c7a2' }]} />
-              <Text style={styles.statusPillText}>{online ? 'ONLINE' : 'OFFLINE'}</Text>
-            </View>
-          </View>
-          <Text style={styles.deviceMeta}>
-            {connected ? 'ESP32 controller · Firebase live data' : error ?? 'Waiting for a live controller connection'}
-          </Text>
-          <View style={styles.deviceMetrics}>
-            {[
-              { label: 'Feeder', value: feederStatus },
-              { label: 'Rinse', value: rinseStatus },
-              { label: 'Pump', value: pumpStatus },
-              { label: 'Updated', value: lastUpdate },
-            ].map((item) => (
-              <View key={item.label} style={styles.deviceMetric}>
-                <Text style={styles.deviceMetricValue} numberOfLines={1}>{item.value}</Text>
-                <Text style={styles.deviceMetricLabel}>{item.label}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
-            CONNECTIONS
-          </Text>
-          <Feather name="radio" size={15} color={colors.mutedForeground} />
-        </View>
-        <View style={[styles.connectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {connectionRows.map((item, index) => (
-            <View key={item.label} style={[
-              styles.connectionRow,
-              index < connectionRows.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
-            ]}>
-              <View style={styles.connectionLabel}>
-                <View style={[styles.connectionDot, { backgroundColor: item.good ? colors.primary : colors.accent }]} />
-                <Text style={[styles.connectionName, { color: colors.foreground }]}>{item.label}</Text>
-              </View>
-              <Text style={[
-                styles.connectionValue,
-                { color: item.good ? colors.primary : colors.mutedForeground },
-              ]}>
-                {item.value}
-              </Text>
-            </View>
-          ))}
-        </View>
-
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
             QUICK CONTROLS
@@ -293,6 +153,32 @@ export default function HomeScreen() {
               {running === 'rinse' ? 'Rinsing…' : 'Start rinse'}
             </Text>
           </Pressable>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
+            EQUIPMENT
+          </Text>
+          <Text style={[styles.safetyText, { color: colors.mutedForeground }]}>3 ONLINE</Text>
+        </View>
+        <View style={styles.equipmentGrid}>
+          {[
+            { label: 'FEEDING', name: 'Feeder', status: feederStatus, icon: 'package' as const },
+            { label: 'CLEANING', name: 'Rinse', status: rinseStatus, icon: 'droplet' as const },
+            { label: 'SYSTEM', name: 'Water pump', status: String(system?.pumpStatus ?? 'OFF').toUpperCase(), icon: 'cpu' as const },
+          ].map((item) => (
+            <View key={item.name} style={[styles.equipmentCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.equipmentHeading}>
+                <Feather name={item.icon} size={13} color={colors.mutedForeground} />
+                <Text style={[styles.equipmentKicker, { color: colors.mutedForeground }]}>{item.label}</Text>
+              </View>
+              <Text style={[styles.equipmentName, { color: colors.foreground }]}>{item.name}</Text>
+              <View style={styles.equipmentStatus}>
+                <View style={[styles.equipmentDot, { backgroundColor: online ? '#87a36d' : colors.accent }]} />
+                <Text style={[styles.equipmentStatusText, { color: colors.mutedForeground }]}>{online ? item.status : 'Offline'}</Text>
+              </View>
+            </View>
+          ))}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -338,17 +224,87 @@ export default function HomeScreen() {
             </Text>
           )}
         </View>
+        {/* Recent activity follows the upcoming schedule. */}
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionLabel, styles.sectionLabelTight, { color: colors.mutedForeground }]}>
+            RECENT ACTIVITY
+          </Text>
+          <Feather name="activity" size={15} color={colors.mutedForeground} />
+        </View>
+        <View style={[styles.activityCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          {recentEvents.map((event, index) => (
+            <View
+              key={`${event.id}-${index}`}
+              style={[
+                styles.activityItem,
+                index < recentEvents.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: 1 },
+              ]}
+            >
+              <View style={[styles.activityIcon, { backgroundColor: colors.secondary }]}>
+                <Feather name="check" size={14} color={colors.primary} />
+              </View>
+              <View style={styles.activityCopy}>
+                <Text style={[styles.activityTitle, { color: colors.foreground }]}>
+                  {event.title ?? event.action ?? 'Farm system event'}
+                </Text>
+                <Text style={[styles.activityDetail, { color: colors.mutedForeground }]}>
+                  {event.detail ?? 'Recorded by the farm controller'}
+                </Text>
+              </View>
+              <Text style={[styles.activityTime, { color: colors.mutedForeground }]}>
+                {event.timestamp || event.createdAt
+                  ? new Date(Number(event.timestamp ?? event.createdAt)).toLocaleTimeString('en-PH', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })
+                  : 'Recent'}
+              </Text>
+            </View>
+          ))}
+          {!recentEvents.length && (
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+              {loading ? 'Loading farm activity…' : 'No activity has been recorded yet.'}
+            </Text>
+          )}
+        </View>
+
+        </View>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: 18 },
+  screen: { flex: 1, backgroundColor: '#f4f0e5' },
+  content: { paddingHorizontal: 18, paddingTop: 17 },
+  hero: { backgroundColor: '#173d30', paddingHorizontal: 22, paddingBottom: 25, overflow: 'hidden' },
+  heroBrandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
+  heroRefresh: { width: 35, height: 35, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  heroBrandName: { color: '#fffdf6', fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
+  heroBrandMeta: { color: '#d3c291', fontSize: 9, fontWeight: '500', letterSpacing: 2, marginTop: 3 },
+  heroDate: { color: '#cfc69e', fontSize: 9, fontWeight: '700', letterSpacing: 1.4, marginBottom: 7 },
+  heroTitle: { color: '#fffdf6', fontSize: 27, lineHeight: 32, fontWeight: '600', letterSpacing: -0.8 },
+  heroStatus: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 13 },
+  heroDot: { width: 7, height: 7, borderRadius: 4 },
+  heroStatusText: { color: 'rgba(255,253,246,0.82)', fontSize: 11, fontWeight: '600' },
+  liveLabel: { color: '#d8c792', fontSize: 9, fontFamily: 'monospace', marginLeft: 'auto', letterSpacing: 0.7 },
+  connectionBanner: { minHeight: 59, borderWidth: 1, borderRadius: 13, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 22, elevation: 2, shadowColor: '#273226', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  connectionBannerIcon: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#e7eee5', alignItems: 'center', justifyContent: 'center' },
+  connectionBannerCopy: { flex: 1 },
+  connectionBannerTitle: { fontSize: 12, fontWeight: '700' },
+  connectionBannerMeta: { fontSize: 10, marginTop: 2 },
+  connectionBannerState: { fontSize: 9, fontFamily: 'monospace', letterSpacing: 0.3 },
+  equipmentGrid: { flexDirection: 'row', gap: 9, marginBottom: 20 },
+  equipmentCard: { flex: 1, minHeight: 82, borderWidth: 1, borderRadius: 11, padding: 10 },
+  equipmentHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  equipmentKicker: { fontSize: 9, fontWeight: '600', letterSpacing: 0.3 },
+  equipmentName: { fontSize: 11, fontWeight: '700', marginTop: 7 },
+  equipmentStatus: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
+  equipmentDot: { width: 5, height: 5, borderRadius: 3 },
+  equipmentStatusText: { fontSize: 9, flexShrink: 1 },
   brandHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 25 },
   brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: { width: 44, height: 44, borderRadius: 11, borderWidth: 2, borderColor: '#000', overflow: 'hidden' },
+  brandMark: { width: 35, height: 35, borderRadius: 10, borderBottomLeftRadius: 3, borderWidth: 1, borderColor: 'rgba(220,199,142,0.72)', overflow: 'hidden' },
   brandImage: { width: '100%', height: '100%', transform: [{ scale: 1.2 }] },
   brandName: { fontSize: 13, fontWeight: '700', letterSpacing: -0.2 },
   brandMeta: { fontSize: 9, letterSpacing: 1.1, fontWeight: '600', marginTop: 3 },

@@ -78,7 +78,7 @@ export default function SettingsScreen() {
       {row(
         'info',
         'About the system',
-        `ESP32 controller · ${connected ? 'Firebase connected' : farmSystem ? 'Controller found' : 'Waiting for controller'}`,
+        `ESP32 controller · ${connected ? 'Firebase connected' : farmSystem ? 'Controller found' : 'Online'}`,
       )}
 
       <View style={styles.sectionHeader}>

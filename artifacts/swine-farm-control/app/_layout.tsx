@@ -18,6 +18,7 @@ import { setBaseUrl } from '@workspace/api-client-react';
 import { FarmDataProvider } from '@/context/FarmDataContext';
 import { useFarmData } from '@/context/FarmDataContext';
 import { FirebaseLoginScreen } from '@/components/FirebaseLoginScreen';
+import { FirebaseSignUpScreen } from '@/components/FirebaseSignUpScreen';
 import { useColors } from '@/hooks/useColors';
 
 if (process.env.EXPO_PUBLIC_DOMAIN) {
@@ -39,6 +40,9 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back', headerShown: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="signup" options={{ headerShown: false }}>
+        {() => <FirebaseSignUpScreen />}
+      </Stack.Screen>
     </Stack>
   );
 }

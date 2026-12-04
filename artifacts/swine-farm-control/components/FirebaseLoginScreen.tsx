@@ -6,6 +6,7 @@ import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollV
 import { useColors } from '@/hooks/useColors';
 import { isFirebaseConfigured, sendFarmPasswordReset } from '@/lib/firebase';
 import { useFarmData } from '@/context/FarmDataContext';
+import { router } from 'expo-router';
 
 function authMessage(error: unknown) {
   const code = (error as { code?: string })?.code;
@@ -190,6 +191,14 @@ export function FirebaseLoginScreen() {
                 Secure sign-in powered by Firebase
               </Text>
             </View>
+            <View style={styles.footerRow}>
+              <Text style={[styles.footer, { color: colors.mutedForeground }]}>
+                Don&apos;t have an account?
+              </Text>
+              <Pressable onPress={() => router.push('signup')} hitSlop={8}>
+                <Text style={[styles.footerLink, { color: colors.primary }]}>Sign up</Text>
+              </Pressable>
+            </View>
           </View>
           <Text style={[styles.footer, { color: colors.mutedForeground }]}>
             Farm access is limited to authorized accounts.
@@ -225,4 +234,6 @@ const styles = StyleSheet.create({
   secureNote: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 16 },
   secureText: { fontSize: 11 },
   footer: { fontSize: 12, textAlign: 'center', marginTop: 19 },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 16 },
+  footerLink: { fontSize: 12, fontWeight: '700' },
 });

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { onValue, ref, set, type Unsubscribe } from 'firebase/database';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { farmDatabase, firebaseAuth, isFirebaseConfigured, signInFarmUser, signOutFarmUser } from '@/lib/firebase';
+import { farmDatabase, firebaseAuth, isFirebaseConfigured, signInFarmUser, signOutFarmUser, signUpFarmUser } from '@/lib/firebase';
 
 export type FarmSystem = {
   feedLevel?: number;
@@ -44,6 +44,7 @@ type FarmData = {
   error: string | null;
   refresh: () => void;
   signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   triggerManual: (action: 'feed' | 'rinse') => Promise<void>;
   updateSchedule: (schedule: FarmSchedule) => Promise<void>;
@@ -154,6 +155,7 @@ export function FarmDataProvider({ children }: { children: React.ReactNode }) {
     error,
     refresh: () => setRefreshKey((value) => value + 1),
     signIn: async (email, password) => { await signInFarmUser(email, password); },
+    signUp: async (email, password) => { await signUpFarmUser(email, password); },
     signOut: async () => { await signOutFarmUser(); },
     triggerManual: async (action) => {
       if (!farmDatabase) throw new Error('Firebase is not connected.');

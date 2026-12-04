@@ -57,6 +57,7 @@
     "zod-validation-error": "^3.4.0"
   },
   "dependencies": {
+    "expo-notifications": "~58.1.11",
     "firebase": "^11.10.0"
   }
 }
